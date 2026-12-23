@@ -1,6 +1,6 @@
-import {flextree} from '../../index.js';
+import {flextree} from '../index.js';
 import {hierarchy} from 'd3-hierarchy';
-import treeSpecs from './test-trees';
+import treeSpecs from './test-trees.js';
 
 
 const expCoords = spec => Object.assign(

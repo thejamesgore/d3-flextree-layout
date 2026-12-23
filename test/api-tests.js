@@ -1,8 +1,9 @@
-import {flextree} from '../../index.js';
+import {flextree} from '../index.js';
 import {hierarchy} from 'd3-hierarchy';
-import packageInfo from '../../package.json';
+import {readFileSync} from 'node:fs';
 
-const {version} = packageInfo;
+const {version} = JSON.parse(
+  readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 // Several different ways of representing the same tree.
 export const treeData = {
   default: {

@@ -1,1 +1,1 @@
-export {default as flextree} from './src/flextree';
+export {default as flextree} from './src/flextree.js';

@@ -1,7 +1,5 @@
 import {hierarchy} from 'd3-hierarchy';
-import packageInfo from '../package.json';
-
-const {version} = packageInfo;
+import {version} from './version.js';
 const defaults = Object.freeze({
   children: data => data.children,
   nodeSize: node => node.data.size,
@@ -122,7 +120,7 @@ export default function flextree(options) {
         height: 0,
         length: 1,
       });
-      const kidsData = children(data) || [];
+      const kidsData = Array.from(children(data) || []);
       node.children = kidsData.length === 0 ? null
         : kidsData.map(kd => _wrap(kd, node));
       if (node.children) {

@@ -1,4 +1,4 @@
-import {close, deepEqual, deepClose} from './compare';
+import {close, deepEqual, deepClose} from './compare.js';
 
 export class Assertion {
   constructor(name, arity, test) {

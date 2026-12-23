@@ -1,4 +1,4 @@
-import {deepEqual, deepClose} from './compare';
+import {deepEqual, deepClose} from './compare.js';
 
 const tests = test => {
   test('deepEqual types', t => {

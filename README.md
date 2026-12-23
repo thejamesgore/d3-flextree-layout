@@ -1,42 +1,62 @@
-# D3 flextree plugin
+# d3-flextree-layout
 
-[![](https://data.jsdelivr.com/v1/package/npm/d3-flextree/badge)](https://www.jsdelivr.com/package/npm/d3-flextree)
-
-This plugin provides a more general version of the [D3 tree layout
-module](https://github.com/d3/d3-hierarchy#tree). Unlike `tree`, this plugin
-allows for nodes of variable sizes; like `tree`, the algorithm is fast, running
-in *O(n)* time.
+A tidy tree layout for [d3-hierarchy](https://github.com/d3/d3-hierarchy) in
+which **every node can have its own size**. Like D3's built-in
+[`tree`](https://github.com/d3/d3-hierarchy#tree) layout, it packs the tree
+compactly without overlaps and runs in *O(n)* time; unlike `tree`, nodes do not
+all have to be the same size.
 
 ![](./sample-tree.svg)
 
-See [the demo](https://klortho.github.io/d3-flextree/).
+## About this project
 
-`flextree()` is a factory function that returns a ***layout*** instance. A
-*layout* is a function that computes the positions of nodes in a
-tree diagram. Properties attached to the layout control various parameters
-of the algorithm.
+This is a maintained continuation of
+[d3-flextree](https://github.com/Klortho/d3-flextree), created by
+[Chris Maloney](http://chrismaloney.org) (Klortho), who has sadly
+[passed away](https://github.com/Klortho/d3-flextree/issues/38). The original repository has had no changes since its 2.1.2 release in
+November 2021. This project keeps his full commit history and his algorithm,
+and carries the work forward: current d3-hierarchy, ES modules, built-in
+TypeScript types, and CI.
 
-[Try d3-flextree in your browser](https://npm.runkit.com/d3-flextree).
+The layout is unchanged. Every release is tested to give exactly the same
+coordinates as d3-flextree 2.1.2.
 
 ## Installing
 
-If you use npm, `npm install d3-flextree`.
-Otherwise, download the [latest
-release](https://github.com/Klortho/d3-flextree/releases/latest).
-AMD, CommonJS, and browser environments are supported.
+```sh
+npm install d3-flextree-layout
+```
 
-Alternatively, you can use it straight from the jsdelivr CDN at
-[https://cdn.jsdelivr.net/npm/d3-flextree@2.0.0/build/d3-flextree.min.js](https://cdn.jsdelivr.net/npm/d3-flextree@2.0.0/build/d3-flextree.min.js). or [d3-flextree.js](https://cdn.jsdelivr.net/npm/d3-flextree@2.0.0/build/d3-flextree.js)
+It works with d3-hierarchy 1, 2 and 3. In a browser without a bundler, load the
+standalone bundle from a CDN. It includes d3-hierarchy and adds `flextree` to
+the global `d3` object:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/d3-flextree-layout@3/dist/d3-flextree-layout.min.js"></script>
+```
+
+### Migrating from d3-flextree
+
+Change the package name; the API is the same.
+
+```diff
+- import {flextree} from 'd3-flextree';
++ import {flextree} from 'd3-flextree-layout';
+```
+
+Version 3 is an ES module. In CommonJS code on Node 22 or later,
+`require('d3-flextree-layout')` works; on older Node, use `import()`. The
+TypeScript types are built in, so `@types/d3-flextree` is no longer needed.
 
 ## Overview
 
 Computing the layout of a tree data structure involves two steps: first,
 create a *hierarchy* from the data, and second, invoke the layout function.
 
-In a Node environment:
+In JavaScript modules:
 
 ```javascript
-const flextree = require('d3-flextree').flextree;
+import {flextree} from 'd3-flextree-layout';
 const layout = flextree();
 const tree = layout.hierarchy({
   size: [1, 1],
@@ -57,7 +77,7 @@ In a browser, `flextree` is attached to a `d3` global (which is created
 if necessary):
 
 ```html
-<script src="d3-flextree.js"></script>
+<script src="d3-flextree-layout.min.js"></script>
 <script>
   const flextree = d3.flextree;
   ...
@@ -110,7 +130,7 @@ The accessors can also be set using D3-style chained methods:
 ```javascript
 const layout = flextree()
   .children(data => {
-    const kd = d.slice(2);
+    const kd = data.slice(2);
     return kd.length ? kd : null;
   })
   .nodeSize(node => node.data.slice(0, 2))
@@ -126,7 +146,7 @@ The `layout.hierarchy` method is a convenience form
 of the [`d3.hierarchy`](https://github.com/d3/d3-hierarchy#hierarchy)
 function, and creates a set of objects that are instances of
 a class that derives from `d3.hierarchy`. It's not required to
-use the d3-flextree version. The following code is equivalent to
+use the flextree version. The following code is equivalent to
 the example above, with three custom accessors. Note that the
 `children` accessor needs to be passed as the second argument
 to the `d3.hierarchy` function:
@@ -137,7 +157,7 @@ const layout = flextree({
   spacing: (nodeA, nodeB) => nodeA.path(nodeB).length,
 });
 const tree = hierarchy(data, data => {
-  const kd = d.slice(2);
+  const kd = data.slice(2);
   return kd.length ? kd : null;
 });
 layout(tree);
@@ -303,3 +323,9 @@ This module is a port from that Java code into JavaScript.
 [2]: http://www.cs.unc.edu/techreports/89-034.pdf
 [2]: http://dirk.jivas.de/papers/buchheim02improving.pdf
 [3]: http://oai.cwi.nl/oai/asset/21856/21856B.pdf
+
+## Licence
+
+MIT. The original d3-flextree code by Chris Maloney was released under the
+WTFPL, which allows relicensing; its licence text is kept in
+[LICENSE-WTFPL](./LICENSE-WTFPL).
