@@ -1,9 +1,15 @@
 import {select} from 'd3-selection';
-import 'd3-selection-multi';
 import {linkVertical} from 'd3-shape';
-import flextree from '../flextree';
-import specs from '../test/test-trees';
-import {urlOpts} from '../test/utils';
+import {flextree} from '../index.js';
+import specs from '../test/test-trees.js';
+import {urlOpts} from '../test/utils.js';
+
+const setAll = (selection, method, values) => {
+  for (const [name, value] of Object.entries(values)) selection[method](name, value);
+  return selection;
+};
+const attrs = (selection, values) => setAll(selection, 'attr', values);
+const styles = (selection, values) => setAll(selection, 'style', values);
 
 specs.forEach((spec, num) => spec.num = num);
 
@@ -32,17 +38,6 @@ const customSpacing = (() => {
   });
   return isChecked;
 })();
-
-const dumpExpected = node => {  // eslint-disable-line no-unused-vars
-  const dumper = indent => node => {
-    const nextI = indent + '  ';
-    return `[ ${node.x}, ${node.y}${
-      node.noChildren ? ' '
-        : nextI + node.children.map(dumper(nextI)).join(nextI) + indent
-    }]`;
-  };
-  return dumper(',\n')(node);
-};
 
 // Set the x, y coordinates of a tree from the `expected` data
 const setCoords = (n, x, y, ...kidCoords) => {
@@ -85,7 +80,7 @@ function drawTree(label, context) {
   div.append('h3').text(label);
 
   const {width, height, padding} = svg;
-  const svgElem = div.append('svg').attrs({
+  const svgElem = attrs(div.append('svg'), {
     width: width + 2 * padding,
     height: height + 2 * padding,
   });
@@ -107,7 +102,7 @@ function drawSubtree(node, context, parent=null) {
   const {tree, drawing, scale} = context;
   const [width, height] = node.size;
   const {x, y} = node;
-  drawing.append('rect').attrs({
+  attrs(drawing.append('rect'), {
     'class': 'node',
     rx: 5 / scale,
     ry: 5 / scale,
@@ -119,7 +114,7 @@ function drawSubtree(node, context, parent=null) {
 
   const paddingSide = minSize(tree, 0) * 0.1;
   const paddingBottom = minSize(tree, 1) * 0.2;
-  drawing.append('rect').attrs({
+  attrs(drawing.append('rect'), {
     rx: 5 / scale,
     ry: 5 / scale,
     x: x - width / 2 + paddingSide,
@@ -129,19 +124,17 @@ function drawSubtree(node, context, parent=null) {
     fill: `hsl(${node.hue}, 100%, 90%)`,
   });
 
-  drawing.append('text')
-    .attrs({
+  const text = attrs(drawing.append('text'), {
       x: x,
       y: y + 3 / scale,
       fill: `hsl(${node.hue}, 70%, 60%)`,
       'text-anchor': 'middle',
-      'alignment-baseline': 'hanging',
-    })
-    .styles({
-      'font-family': 'sans-serif',
-      'font-size': (12 / scale) + 'pt',
-    })
-    .text(node.id);
+    'alignment-baseline': 'hanging',
+  });
+  styles(text, {
+    'font-family': 'sans-serif',
+    'font-size': (12 / scale) + 'pt',
+  }).text(node.id);
 
   if (parent) {
     drawing.append('path')
@@ -154,22 +147,3 @@ function drawSubtree(node, context, parent=null) {
 }
 
 renderAll();
-
-export default {
-  flextree,
-  select,
-  specs,
-  urlOpts,
-  content,
-  options,
-  treeFilter,
-  results,
-  svg,
-  minSize,
-  customSpacing,
-  setCoords,
-  renderAll,
-  renderTree,
-  drawTree,
-  drawSubtree,
-};

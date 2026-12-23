@@ -1,52 +1,55 @@
 # d3-flextree-layout
 
-A tidy tree layout for [d3-hierarchy](https://github.com/d3/d3-hierarchy) in
-which **every node can have its own size**. Like D3's built-in
-[`tree`](https://github.com/d3/d3-hierarchy#tree) layout, it packs the tree
-compactly without overlaps and runs in *O(n)* time; unlike `tree`, nodes do not
-all have to be the same size.
+A tree layout for [d3-hierarchy](https://github.com/d3/d3-hierarchy) where
+each node can have a different size. Like D3's
+[`tree`](https://github.com/d3/d3-hierarchy#tree) layout, it places the nodes
+so that none overlap, and it runs in *O(n)* time.
 
 ![](./sample-tree.svg)
 
+See the [demo](https://thejamesgore.github.io/d3-flextree-layout/demo/).
+
 ## About this project
 
-This is a maintained continuation of
-[d3-flextree](https://github.com/Klortho/d3-flextree), created by
-[Chris Maloney](http://chrismaloney.org) (Klortho), who has sadly
-[passed away](https://github.com/Klortho/d3-flextree/issues/38). The original repository has had no changes since its 2.1.2 release in
-November 2021. This project keeps his full commit history and his algorithm,
-and carries the work forward: current d3-hierarchy, ES modules, built-in
-TypeScript types, and CI.
+[Chris Maloney](http://chrismaloney.org) wrote
+[d3-flextree](https://github.com/Klortho/d3-flextree). Its last release was
+2.1.2, in November 2021, and Chris has since
+[died](https://github.com/Klortho/d3-flextree/issues/38).
 
-The layout is unchanged. Every release is tested to give exactly the same
-coordinates as d3-flextree 2.1.2.
+d3-flextree-layout continues his project under a new name. It keeps his commit
+history and his layout code. Version 3 adds support for d3-hierarchy 2 and 3,
+ES modules, built-in TypeScript types, and automated tests on every change.
 
-## Installing
+The tests check that this package gives the same coordinates as d3-flextree
+2.1.2 for 2,000 random trees.
+
+## Install
 
 ```sh
 npm install d3-flextree-layout
 ```
 
-It works with d3-hierarchy 1, 2 and 3. In a browser without a bundler, load the
-standalone bundle from a CDN. It includes d3-hierarchy and adds `flextree` to
-the global `d3` object:
+It works with d3-hierarchy 1, 2 and 3.
+
+To use it in a web page without a build step, load the bundle from a CDN. The
+bundle includes d3-hierarchy and adds `flextree` to the global `d3` object.
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/d3-flextree-layout@3/dist/d3-flextree-layout.min.js"></script>
 ```
 
-### Migrating from d3-flextree
+## Move from d3-flextree
 
-Change the package name; the API is the same.
+Change the package name. The API is the same.
 
 ```diff
 - import {flextree} from 'd3-flextree';
 + import {flextree} from 'd3-flextree-layout';
 ```
 
-Version 3 is an ES module. In CommonJS code on Node 22 or later,
-`require('d3-flextree-layout')` works; on older Node, use `import()`. The
-TypeScript types are built in, so `@types/d3-flextree` is no longer needed.
+Version 3 is an ES module. On Node 22 and later, `require('d3-flextree-layout')`
+works. On older versions of Node, use `import()`. The TypeScript types are
+included, so you can remove `@types/d3-flextree`.
 
 ## Overview
 
@@ -326,6 +329,6 @@ This module is a port from that Java code into JavaScript.
 
 ## Licence
 
-MIT. The original d3-flextree code by Chris Maloney was released under the
-WTFPL, which allows relicensing; its licence text is kept in
+MIT. Chris Maloney released the original d3-flextree under the WTFPL, which
+allows anyone to relicense the code. The WTFPL text is in
 [LICENSE-WTFPL](./LICENSE-WTFPL).

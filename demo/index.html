@@ -1,13 +1,30 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <link rel='stylesheet' href='style.css' />
+    <meta charset="utf-8">
+    <title>d3-flextree-layout demo</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "d3-hierarchy": "https://cdn.jsdelivr.net/npm/d3-hierarchy@3/+esm",
+          "d3-selection": "https://cdn.jsdelivr.net/npm/d3-selection@3/+esm",
+          "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3/+esm"
+        }
+      }
+    </script>
   </head>
   <body>
-    <h1>d3-flextree test trees</h1>
-    <input id='custom-spacing' type='checkbox' />
-    Custom spacing
-    <div id='content'></div>
-    <script src='bundle.js'></script>
+    <h1>d3-flextree-layout test trees</h1>
+    <p>
+      Each tree from the test suite, drawn twice. "results" is the layout that
+      this build computes. "expected" uses the coordinates stored in the tests.
+      The two should match. Add <code>?tree=3</code> to the address to show
+      one tree.
+      <a href="https://github.com/thejamesgore/d3-flextree-layout">Source on GitHub</a>
+    </p>
+    <label><input id="custom-spacing" type="checkbox"> Custom spacing</label>
+    <div id="content"></div>
+    <script type="module" src="script.js"></script>
   </body>
 </html>
