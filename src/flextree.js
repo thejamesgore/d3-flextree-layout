@@ -4,6 +4,7 @@ const defaults = Object.freeze({
   children: data => data.children,
   nodeSize: node => node.data.size,
   spacing: 0,
+  levelSpacing: 0,
 });
 
 // Create a layout function with customizable options. Per D3-style, the
@@ -60,8 +61,8 @@ export default function flextree(options) {
         return this.hasChildren ? this.children[this.numChildren - 1] : null;
       }
       get extents() {
-        return (this.children || []).reduce(
-          (acc, kid) => FlexNode.maxExtents(acc, kid.extents),
+        return this.descendants().reduce(
+          (acc, node) => FlexNode.maxExtents(acc, node.nodeExtents),
           this.nodeExtents);
       }
       get nodeExtents() {
@@ -87,6 +88,7 @@ export default function flextree(options) {
     const FlexNode = getFlexNode();
     const nodeSize = accessor('nodeSize');
     const spacing = accessor('spacing');
+    const levelSpacing = accessor('levelSpacing');
     return class extends FlexNode {
       constructor(data) {
         super(data);
@@ -99,6 +101,7 @@ export default function flextree(options) {
       }
       get size() { return nodeSize(this.data); }
       spacing(oNode) { return spacing(this.data, oNode.data); }
+      get levelSpacing() { return levelSpacing(this.data); }
       get x() { return this.data.x; }
       set x(v) { this.data.x = v; }
       get y() { return this.data.y; }
@@ -111,8 +114,10 @@ export default function flextree(options) {
     };
   }
 
+  // Builds a tree of FlexClass nodes from treeData. This uses a loop rather
+  // than recursion, so that very deep trees do not overflow the call stack.
   function wrap(FlexClass, treeData, children) {
-    const _wrap = (data, parent) => {
+    const makeNode = (data, parent) => {
       const node = new FlexClass(data);
       Object.assign(node, {
         parent,
@@ -120,9 +125,25 @@ export default function flextree(options) {
         height: 0,
         length: 1,
       });
-      const kidsData = Array.from(children(data) || []);
+      return node;
+    };
+    const root = makeNode(treeData, null);
+    const preOrder = [];
+    const stack = [root];
+    while (stack.length > 0) {
+      const node = stack.pop();
+      preOrder.push(node);
+      const kidsData = Array.from(children(node.data) || []);
       node.children = kidsData.length === 0 ? null
-        : kidsData.map(kd => _wrap(kd, node));
+        : kidsData.map(kd => makeNode(kd, node));
+      if (node.children) {
+        for (let i = node.children.length - 1; i >= 0; i--) {
+          stack.push(node.children[i]);
+        }
+      }
+    }
+    for (let i = preOrder.length - 1; i >= 0; i--) {
+      const node = preOrder[i];
       if (node.children) {
         Object.assign(node, node.children.reduce(
           (hl, kid) => ({
@@ -131,9 +152,8 @@ export default function flextree(options) {
           }), node
         ));
       }
-      return node;
-    };
-    return _wrap(treeData, null);
+    }
+    return root;
   }
 
 
@@ -143,6 +163,10 @@ export default function flextree(options) {
     },
     spacing(arg) {
       return arguments.length ? (opts.spacing = arg, layout) : opts.spacing;
+    },
+    levelSpacing(arg) {
+      return arguments.length ?
+        (opts.levelSpacing = arg, layout) : opts.levelSpacing;
     },
     children(arg) {
       return arguments.length ? (opts.children = arg, layout) : opts.children;
@@ -170,11 +194,38 @@ export default function flextree(options) {
 }
 flextree.version = version;
 
-const layoutChildren = (w, y = 0) => {
-  w.y = y;
+// Lists the nodes of a tree so that each node comes before its children.
+const preOrder = root => {
+  const nodes = [];
+  const stack = [root];
+  while (stack.length > 0) {
+    const node = stack.pop();
+    nodes.push(node);
+    const kids = node.children || [];
+    for (let i = kids.length - 1; i >= 0; i--) stack.push(kids[i]);
+  }
+  return nodes;
+};
+
+// Sets each node's y, then lays out each node's children after the
+// subtrees below them are done. Laying out one child's subtree never
+// changes another child's subtree, so this gives the same result as the
+// original recursive version.
+const layoutChildren = w => {
+  const nodes = preOrder(w);
+  w.y = 0;
+  for (const node of nodes) {
+    for (const kid of node.children || []) {
+      kid.y = node.y + node.ySize + node.levelSpacing;
+    }
+  }
+  for (let n = nodes.length - 1; n >= 0; n--) layoutNode(nodes[n]);
+  return w;
+};
+
+const layoutNode = w => {
   (w.children || []).reduce((acc, kid) => {
     const [i, lastLows] = acc;
-    layoutChildren(kid, w.y + w.ySize);
     // The lowest vertical coordinate while extreme nodes still point
     // in current subtree.
     const lowY = (i === 0 ? kid.lExt : kid.rExt).bottom;
@@ -184,26 +235,24 @@ const layoutChildren = (w, y = 0) => {
   }, [0, null]);
   shiftChange(w);
   positionRoot(w);
-  return w;
 };
 
 // Resolves the relative coordinate properties - relX and prelim --
 // to set the final, absolute x coordinate for each node. This also sets
 // `prelim` to 0, so that `relX` for each node is its x-coordinate relative
 // to its parent.
-const resolveX = (w, prevSum, parentX) => {
-  // A call to resolveX without arguments is assumed to be for the root of
-  // the tree. This will set the root's x-coord to zero.
-  if (typeof prevSum === 'undefined') {
-    prevSum = -w.relX - w.prelim;
-    parentX = 0;
+// The root's x-coordinate is set to zero.
+const resolveX = root => {
+  const stack = [[root, -root.relX - root.prelim, 0]];
+  while (stack.length > 0) {
+    const [w, prevSum, parentX] = stack.pop();
+    const sum = prevSum + w.relX;
+    w.relX = sum + w.prelim - parentX;
+    w.prelim = 0;
+    w.x = parentX + w.relX;
+    for (const kid of w.children || []) stack.push([kid, sum, w.x]);
   }
-  const sum = prevSum + w.relX;
-  w.relX = sum + w.prelim - parentX;
-  w.prelim = 0;
-  w.x = parentX + w.relX;
-  (w.children || []).forEach(k => resolveX(k, sum, w.x));
-  return w;
+  return root;
 };
 
 // Process shift and change for all children, to add intermediate spacing to

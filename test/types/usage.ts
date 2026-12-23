@@ -22,6 +22,8 @@ const root: FlextreeNode<Item> = layout(layout.hierarchy(data));
 const xs: number[] = root.descendants().map(n => n.x + n.xSize);
 const extentsWidth: number = root.extents.right - root.extents.left;
 const sameLayout = layout.spacing(8).nodeSize([10, 10]);
+const gapLayout = flextree<Item>({levelSpacing: 20}).levelSpacing(node => node.depth * 4);
+const gap: number = gapLayout.hierarchy(data).levelSpacing;
 
 const fromD3 = layout(hierarchy(data, d => d.kids));
 const name: string = fromD3.data.name;

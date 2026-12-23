@@ -1,6 +1,6 @@
 {
   "name": "d3-flextree-layout",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "description": "Tidy tree layout for d3-hierarchy that allows variable node sizes. A maintained continuation of d3-flextree.",
   "keywords": [
     "d3",
@@ -58,7 +58,7 @@
   },
   "scripts": {
     "build": "rollup -c",
-    "test": "npm run build && node test/main.js && node test/compat-test.js && node test/umd-test.js && tsc -p test/types",
+    "test": "npm run build && node test/main.js && node test/compat-test.js && node test/feature-test.js && node test/umd-test.js && tsc -p test/types",
     "prepublishOnly": "npm test"
   },
   "dependencies": {

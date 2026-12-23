@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.1.0 (2026-12-23)
+
+### New
+
+- `levelSpacing` adds a gap between each node and its children. It can be a
+  number, or a function that takes the parent node. Unlike adding
+  `depth * gap` to `y` after the layout, nodes can't overlap
+  ([d3-flextree #12](https://github.com/Klortho/d3-flextree/issues/12)).
+
+### Fixed
+
+- Trees more than a few thousand levels deep no longer crash with
+  "Maximum call stack size exceeded". The layout code now uses loops
+  instead of calling itself once per level. Layouts are otherwise unchanged.
+  Very large trees take about 15% longer.
+
 ## 3.0.1 (2026-12-23)
 
 The first release as d3-flextree-layout. Version 3.0.0 was withdrawn from npm.

@@ -22,6 +22,8 @@ export interface FlextreeNode<Datum> extends HierarchyNode<Datum> {
   readonly ySize: number;
   /** The minimum spacing between this node and `oNode`, from the `spacing` option. */
   spacing(oNode: FlextreeNode<Datum>): number;
+  /** The gap between this node and its children, from the `levelSpacing` option. */
+  readonly levelSpacing: number;
   readonly top: number;
   readonly bottom: number;
   readonly left: number;
@@ -49,6 +51,10 @@ export type Spacing<Datum> =
   | number
   | ((node: FlextreeNode<Datum>, oNode: FlextreeNode<Datum>) => number);
 
+export type LevelSpacing<Datum> =
+  | number
+  | ((node: FlextreeNode<Datum>) => number);
+
 export type Children<Datum> =
   (data: Datum) => Iterable<Datum> | null | undefined;
 
@@ -59,6 +65,8 @@ export interface FlextreeOptions<Datum> {
   nodeSize: NodeSize<Datum>;
   /** A fixed minimum gap between neighbours, or a function of the two nodes. Default: `0`. */
   spacing: Spacing<Datum>;
+  /** A fixed gap between a node and its children, or a function of the parent. Default: `0`. */
+  levelSpacing: LevelSpacing<Datum>;
 }
 
 export interface FlextreeLayout<Datum> {
@@ -73,6 +81,8 @@ export interface FlextreeLayout<Datum> {
   nodeSize(nodeSize: NodeSize<Datum>): this;
   spacing(): Spacing<Datum>;
   spacing(spacing: Spacing<Datum>): this;
+  levelSpacing(): LevelSpacing<Datum>;
+  levelSpacing(levelSpacing: LevelSpacing<Datum>): this;
   /** Builds a hierarchy of `FlextreeNode`s from plain data. */
   hierarchy(data: Datum, children?: Children<Datum>): FlextreeNode<Datum>;
   /** Returns a readable text dump of a laid-out tree's sizes and coordinates. */
