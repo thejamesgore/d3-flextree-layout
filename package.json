@@ -1,6 +1,6 @@
 {
   "name": "d3-flextree-layout",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Tidy tree layout for d3-hierarchy that allows variable node sizes. A maintained continuation of d3-flextree.",
   "keywords": [
     "d3",

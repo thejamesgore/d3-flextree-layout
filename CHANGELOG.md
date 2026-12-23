@@ -1,8 +1,11 @@
 # Changelog
 
-## 3.0.0 (2026-12-23)
+## 3.0.1 (2026-12-23)
 
-The first release as d3-flextree-layout. The layout gives the same coordinates
+The first release as d3-flextree-layout. Version 3.0.0 was withdrawn from npm.
+3.0.1 has the same code.
+
+The layout gives the same coordinates
 as d3-flextree 2.1.2.
 
 ### Breaking changes
