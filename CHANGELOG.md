@@ -5,7 +5,8 @@
 ### New
 
 - `levelSpacing` adds a gap between each node and its children. It can be a
-  number, or a function that takes the parent node. Unlike adding
+  number, or a function that takes the parent node. The gap under a parent
+  stays clear for the lines to its children. Unlike adding
   `depth * gap` to `y` after the layout, nodes can't overlap
   ([d3-flextree #12](https://github.com/Klortho/d3-flextree/issues/12)).
 

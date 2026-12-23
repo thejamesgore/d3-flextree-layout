@@ -267,6 +267,10 @@ const shiftChange = w => {
   }, [0, 0]);
 };
 
+// How far down a node keeps other nodes away: its bottom, or for a parent,
+// the top of its children.
+const reach = node => node.children ? node.children[0].y : node.bottom;
+
 // Separates the latest child from its previous sibling
 /* eslint-disable complexity */
 const separate = (w, i, lows) => {
@@ -286,7 +290,12 @@ const separate = (w, i, lows) => {
       (rSumMods + rContour.prelim) - (lSumMods + lContour.prelim) +
       rContour.xSize / 2 + lContour.xSize / 2 +
       rContour.spacing(lContour);
-    if (dist > 0 || (dist < 0 && isFirst)) {
+    // With levelSpacing, the two contour nodes can have a gap between them
+    // vertically. Then they can't collide, so don't push them apart. A
+    // parent counts as filling the gap above its children.
+    const apart = lContour.top > reach(rContour) ||
+      rContour.top > reach(lContour);
+    if (!apart && (dist > 0 || (dist < 0 && isFirst))) {
       lSumMods += dist;
       // Move subtree by changing relX.
       moveSubtree(curSubtree, dist);
@@ -294,8 +303,8 @@ const separate = (w, i, lows) => {
     }
     isFirst = false;
     // Advance highest node(s) and sum(s) of modifiers
-    const rightBottom = rContour.bottom;
-    const leftBottom = lContour.bottom;
+    const rightBottom = reach(rContour);
+    const leftBottom = reach(lContour);
     if (rightBottom <= leftBottom) {
       rContour = nextRContour(rContour);
       if (rContour) rSumMods += rContour.relX;

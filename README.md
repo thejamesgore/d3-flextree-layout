@@ -312,6 +312,9 @@ layout.levelSpacing(20);
 layout.levelSpacing(node => node.depth === 0 ? 40 : 20);
 ```
 
+The gap under a parent stays clear, because that's where the lines to its
+children go. Nodes from other subtrees can still sit beside it.
+
 Use this rather than adding `depth * gap` to each `y` after the layout.
 Nodes at the same depth don't always line up in a flextree, so shifting
 them afterwards can make them overlap.
