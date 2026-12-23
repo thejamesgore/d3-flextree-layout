@@ -11,11 +11,14 @@ let seed = 1;
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const int = (lo, hi) => lo + Math.floor(random() * (hi - lo + 1));
 
-const randomTree = (depth = 0) => {
+// Every other tree also has some zero-width and zero-height nodes, which
+// the layout handles differently from nodes that take up space.
+const randomTree = (depth = 0, zeros = false) => {
   const kids = depth > 6 ? 0 : int(0, depth === 0 ? 6 : 4);
+  const zero = () => zeros && random() < 0.25;
   return {
-    size: [int(1, 120), int(1, 80)],
-    children: Array.from({length: kids}, () => randomTree(depth + 1)),
+    size: [zero() ? 0 : int(1, 120), zero() ? 0 : int(1, 80)],
+    children: Array.from({length: kids}, () => randomTree(depth + 1, zeros)),
   };
 };
 
@@ -25,7 +28,7 @@ const TREES = 2000;
 let failures = 0;
 
 for (let i = 0; i < TREES; i++) {
-  const data = randomTree();
+  const data = randomTree(0, i % 2 === 1);
   const spacing = spacings[i % spacings.length];
   const ours = coords(flextree({spacing})(hierarchy(data)));
   const theirs = coords(original({spacing})(hierarchy(data)));
@@ -41,4 +44,5 @@ if (failures) {
   console.error(`${failures} of ${TREES} trees differ`);
   process.exit(1);
 }
-console.log(`compat: ${TREES} random trees match d3-flextree 2.1.2 exactly`);
+console.log(`compat: ${TREES} random trees match d3-flextree 2.1.2 exactly ` +
+  `(half with zero-size nodes)`);

@@ -99,6 +99,7 @@ The example above uses the default accessors:
 children: data => data.children,
 nodeSize: node => node.data.size,
 spacing: 0,
+levelSpacing: 0,
 ```
 
 If the data is structured differently, the `children` and `nodeSize`
@@ -171,13 +172,14 @@ layout(tree);
 <a name="flextree" href="#flextree">#</a> <b>flextree</b>(<i>accessors</i>)
 
 Creates a new *layout* with the specified accessors. Any subset of
-`children`, `nodeSize`, and `spacing` can be specified in the
+`children`, `nodeSize`, `spacing` and `levelSpacing` can be specified in the
 argument object. If one is not specified, then the default is used:
 
 ```javascript
 children: data => data.children,
 nodeSize: node => node.data.size,
 spacing: 0,
+levelSpacing: 0,
 ```
 
 The accessors can also be changed using chained methods, for example:
@@ -297,6 +299,25 @@ increases, you could use, for example:
 ```javascript
 layout.spacing((nodeA, nodeB) => nodeA.path(nodeB).length);
 ```
+
+<a name="levelSpacing" href="#levelSpacing">#</a> layout.<b>levelSpacing</b>([<i>levelSpacing</i>])
+
+Sets the gap between each node and its children, along *y*. It can be a
+number, or a function that takes the parent node and returns its gap. If
+*levelSpacing* is not specified, this returns the current setting, which
+defaults to `0`.
+
+```javascript
+layout.levelSpacing(20);
+layout.levelSpacing(node => node.depth === 0 ? 40 : 20);
+```
+
+The gap under a parent stays clear, because that's where the lines to its
+children go. Nodes from other subtrees can still sit beside it.
+
+Use this rather than adding `depth * gap` to each `y` after the layout.
+Nodes at the same depth don't always line up in a flextree, so shifting
+them afterwards can make them overlap.
 
 <a name="algorithm"></a>
 ## The Algorithm
